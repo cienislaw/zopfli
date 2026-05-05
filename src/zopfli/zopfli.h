@@ -61,6 +61,14 @@ typedef struct ZopfliOptions {
   extreme results that hurt compression on some files). Default value: 15.
   */
   int blocksplittingmax;
+
+  /*
+  Early-stopping patience: stop iterating when this many consecutive iterations
+  produce output strictly larger than the current best compressed size.
+  Equal cost does not count. 0 = disabled (run all numiterations).
+  Good default: 5-10. Has no effect when numiterations <= patience.
+  */
+  int patience;
 } ZopfliOptions;
 
 /* Initializes options with default values. */

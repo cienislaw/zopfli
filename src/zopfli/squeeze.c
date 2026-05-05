@@ -465,6 +465,7 @@ void ZopfliLZ77Optimal(ZopfliBlockState *s,
   /* Try randomizing the costs a bit once the size stabilizes. */
   RanState ran_state;
   int lastrandomstep = -1;
+  int no_improve_streak = 0;  /* patience early-stop counter */
 
   if (!costs) exit(-1); /* Allocation failed. */
   if (!length_array) exit(-1); /* Allocation failed. */
@@ -498,6 +499,10 @@ void ZopfliLZ77Optimal(ZopfliBlockState *s,
       ZopfliCopyLZ77Store(&currentstore, store);
       CopyStats(&stats, &beststats);
       bestcost = cost;
+      no_improve_streak = 0;
+    } else if (s->options->patience > 0 && cost > bestcost &&
+               ++no_improve_streak >= s->options->patience) {
+      break;  /* strictly worse for `patience` consecutive iterations */
     }
     CopyStats(&stats, &laststats);
     ClearStatFreqs(&stats);
